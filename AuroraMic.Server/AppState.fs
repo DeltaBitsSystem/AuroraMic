@@ -77,6 +77,7 @@ module AppState =
               AvailableOutputs = outputs
               AppVersion = Updater.currentVersion ()
               Update = initialUpdate
+              Page = HomePage
               Toasts = [] }
 
         let autoStart =
@@ -540,6 +541,16 @@ module AppState =
         | DismissToast timestamp ->
             let toasts = state.Toasts |> List.filter (fun t -> t.Timestamp <> timestamp)
             { state with Toasts = toasts }, Cmd.none
+        | ExpireToasts now ->
+            let lifetime (toast: Toast) =
+                match toast.Kind with
+                | ToastError -> TimeSpan.FromSeconds 10.0
+                | ToastWarning -> TimeSpan.FromSeconds 7.0
+                | ToastSuccess | ToastInfo -> TimeSpan.FromSeconds 4.0
+            let alive = state.Toasts |> List.filter (fun t -> now - t.Timestamp < lifetime t)
+            if alive.Length = state.Toasts.Length then state, Cmd.none
+            else { state with Toasts = alive }, Cmd.none
+        | Navigate page -> { state with Page = page }, Cmd.none
         | ClearError -> { state with ErrorMsg = "" }, Cmd.none
         | Tick ->
             let stats = NetworkServer.stats ()

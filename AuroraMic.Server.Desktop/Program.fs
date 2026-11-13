@@ -2,6 +2,7 @@ namespace AuroraMic.Server.Desktop
 
 open System
 open Avalonia
+open Avalonia.Media
 open AuroraMic.Server
 
 module Program =
@@ -49,6 +50,9 @@ module Program =
                     .Configure<App>()
                     .UsePlatformDetect()
                     .UseSkia()
+                    // Same typeface on every OS; the design is tuned for Inter.
+                    .WithInterFont()
+                    .With(FontManagerOptions(DefaultFamilyName = "fonts:Inter#Inter"))
 
             // Wayland is Linux-only. Calling it on macOS/Windows can abort
             // startup before Avalonia picks the native backend.

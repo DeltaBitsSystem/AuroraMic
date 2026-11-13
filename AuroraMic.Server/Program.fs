@@ -13,131 +13,48 @@ open Avalonia.Layout
 open Avalonia.Media
 open Avalonia.Threading
 open AuroraMic.Server.Views
+open AuroraMic.Design
 open AuroraMic.Shared
 open Material.Icons.Avalonia
 
 module ViewsModule =
 
-    let private header (state: State) =
-        let proLabel =
-            if Licensing.isPro state.License then
-                if state.License.IsTrial then
-                    state.License.DaysRemaining |> Option.map (fun d -> $"PRUEBA {d}d") |> Option.defaultValue "PRUEBA"
-                else "PRO"
-            else
-                "FREE"
-
-        Border.create [
-            DockPanel.dock Dock.Top
-            Border.background Theme.primary
-            Border.padding (16.0, 14.0)
-            Border.child (
-                Grid.create [
-                    Grid.columnDefinitions "*, Auto"
-                    Grid.children [
-                        StackPanel.create [
-                            Grid.column 0
-                            StackPanel.spacing 2.0
-                            StackPanel.children [
-                                TextBlock.create [
-                                    TextBlock.text "AuroraMic"
-                                    TextBlock.fontSize 28.0
-                                    TextBlock.fontWeight FontWeight.Bold
-                                    TextBlock.foreground Theme.textOnPrimary
-                                ] :> IView
-                                TextBlock.create [
-                                    TextBlock.text "Tu teléfono como micrófono inalámbrico"
-                                    TextBlock.fontSize 12.0
-                                    TextBlock.foreground "#e9d5ff"
-                                ] :> IView
-                            ]
-                        ] :> IView
-                        Border.create [
-                            Grid.column 1
-                            Border.background "#ffffff22"
-                            Border.cornerRadius 12.0
-                            Border.padding (10.0, 5.0)
-                            Border.verticalAlignment VerticalAlignment.Center
-                            Border.child (
-                                TextBlock.create [
-                                    TextBlock.text proLabel
-                                    TextBlock.fontSize 10.0
-                                    TextBlock.fontWeight FontWeight.Bold
-                                    TextBlock.foreground "#ffffff"
-                                ]
-                            )
-                        ] :> IView
-                    ]
-                ]
-            )
-        ] :> IView
-
-    let letFooter (state: State) (dispatch: Msg -> unit) =
-        let label, background =
-            match state.Status with
-            | Running _ -> "Detener servidor", Theme.danger
-            | Stopped -> "Iniciar servidor", Theme.primary
-
-        Border.create [
-            DockPanel.dock Dock.Bottom
-            Border.padding (24.0, 16.0)
-            Border.background Theme.bgCard
-            Border.borderBrush Theme.border
-            Border.borderThickness (0.0, 1.0, 0.0, 0.0)
-            Border.child (
-                Button.create [
-                    Button.content label
-                    Button.background background
-                    Button.foreground Theme.textOnPrimary
-                    Button.padding (24.0, 14.0)
-                    Button.cornerRadius Theme.radiusMd
-                    Button.fontSize 16.0
-                    Button.fontWeight FontWeight.Bold
-                    Button.horizontalAlignment HorizontalAlignment.Stretch
-                    Button.onClick (fun _ -> dispatch (Server Toggle))
-                ]
-            )
-        ] :> IView
+    module UI = Components.UI
 
     let mainView (state: State) (dispatch: Msg -> unit) =
-        let errorItems = Components.UI.errorBanner state |> Option.toList
-        let toastItems = Components.UI.toastList state dispatch
-
-        let body =
-            [ yield! toastItems
-              match Components.UI.updateBanner state dispatch with
+        let page =
+            [ match UI.errorBanner state dispatch with
               | Some banner -> yield banner
               | None -> ()
-              match Components.UI.onboardingSection state dispatch with
-              | Some onboarding -> yield onboarding
+              match UI.updateBanner state dispatch with
+              | Some banner -> yield banner
               | None -> ()
-              yield Components.UI.sectionCard "Estado" None [ Components.UI.statusBar state ]
-              match Components.UI.audioLevelSection state with
-              | Some audio -> yield audio
-              | None -> ()
-              match Components.UI.qualitySection state with
-              | Some quality -> yield quality
-              | None -> ()
-              yield Components.UI.connectionAddresses state
-              yield Components.UI.virtualMicSection state dispatch
-              yield Components.UI.recordingSection state dispatch
-              yield Components.UI.settingsSection state dispatch
-              yield Components.UI.licenseSection state dispatch
-              yield Components.UI.aboutSection state dispatch
-              yield! errorItems ]
+              match state.Page with
+              | HomePage -> yield! UI.homePage state dispatch
+              | SettingsPage -> yield! UI.settingsPage state dispatch ]
 
-        DockPanel.create [
-            DockPanel.children [
-                header state
-                letFooter state dispatch
+        Grid.create [
+            Grid.rowDefinitions "Auto, *"
+            Grid.children [
+                Border.create [ Grid.row 0; Border.child (UI.topBar state dispatch) ]
                 ScrollViewer.create [
-                    ScrollViewer.padding (24.0, 20.0)
+                    Grid.row 1
+                    ScrollViewer.horizontalScrollBarVisibility Primitives.ScrollBarVisibility.Disabled
                     ScrollViewer.content (
                         StackPanel.create [
                             StackPanel.spacing 16.0
-                            StackPanel.children body
-                        ]
-                    )
+                            StackPanel.margin (28.0, 24.0, 28.0, 32.0)
+                            StackPanel.maxWidth 1240.0
+                            StackPanel.children page
+                        ])
+                ]
+                // Overlay: toasts never push the layout around.
+                Border.create [
+                    Grid.row 1
+                    Border.isHitTestVisible (not state.Toasts.IsEmpty)
+                    Border.horizontalAlignment HorizontalAlignment.Right
+                    Border.verticalAlignment VerticalAlignment.Bottom
+                    Border.child (UI.toastStack state dispatch)
                 ]
             ]
         ]
@@ -176,16 +93,27 @@ module ViewsModule =
                        { new IDisposable with
                            member _.Dispose() = timer.Stop() }) ]
 
-        uiTick @ updateTick
+        let toastTick =
+            if state.Toasts.IsEmpty then []
+            else
+                [ ([ "auroramic-toast-expiry" ],
+                   fun dispatch ->
+                       let timer = new DispatcherTimer(Interval = TimeSpan.FromMilliseconds 500.0)
+                       timer.Tick.Add(fun _ -> dispatch (ExpireToasts DateTime.Now))
+                       timer.Start()
+                       { new IDisposable with
+                           member _.Dispose() = timer.Stop() }) ]
+
+        uiTick @ updateTick @ toastTick
 
 type MainWindow() as this =
     inherit HostWindow()
 
     do
-        this.Title <- "AuroraMic Server"
-        this.Width <- 620.0
-        this.Height <- 940.0
-        this.MinWidth <- 480.0
+        this.Title <- "AuroraMic"
+        this.Width <- 1120.0
+        this.Height <- 760.0
+        this.MinWidth <- 900.0
         this.MinHeight <- 600.0
         this.Background <- SolidColorBrush(Color.Parse(Theme.bgMain))
 
@@ -207,7 +135,7 @@ type App() =
     inherit Application()
 
     override this.Initialize() =
-        this.Styles.Add(FluentTheme())
+        Styles.install this
         this.Styles.Add(MaterialIconStyles(null))
 
     override this.OnFrameworkInitializationCompleted() =

@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="AuroraMic.Client.Android/AuroraMic.Client.Android.fsproj" />
+  <Project Path="AuroraMic.Design/AuroraMic.Design.fsproj" />
   <Project Path="AuroraMic.LicenseTool/AuroraMic.LicenseTool.fsproj" />
   <Project Path="AuroraMic.Client/AuroraMic.Client.fsproj" />
   <Project Path="AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj" />

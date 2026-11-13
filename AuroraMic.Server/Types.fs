@@ -33,6 +33,10 @@ type UpdateStatus =
     | UpdateReady of version: string
     | UpdateFailed of message: string
 
+type Page =
+    | HomePage
+    | SettingsPage
+
 type State =
     { Status: ServerStatus
       Port: int
@@ -61,5 +65,7 @@ type State =
 
       AppVersion: string
       Update: UpdateStatus
+
+      Page: Page
 
       Toasts: Toast list }

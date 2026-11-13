@@ -50,6 +50,9 @@ type Msg =
     | Update of UpdateMsg
     | ShowToast of ToastKind * string
     | DismissToast of DateTime
+    /// Drops toasts older than their display time (errors stay longer).
+    | ExpireToasts of now: DateTime
+    | Navigate of Page
     | ClearError
     | Tick
     | DevicesLoaded of outputs: string list * ips: string list

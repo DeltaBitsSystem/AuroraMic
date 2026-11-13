@@ -20,7 +20,6 @@
     <Compile Include="Types.fs" />
     <Compile Include="Msg.fs" />
     <Compile Include="AppState.fs" />
-    <Compile Include="Views\Theme.fs" />
     <Compile Include="Views\Icons.fs" />
     <Compile Include="Views\Components\UI.fs" />
     <Compile Include="Program.fs" />
@@ -28,6 +27,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AuroraMic.Shared\AuroraMic.Shared.fsproj" />
+    <ProjectReference Include="..\AuroraMic.Design\AuroraMic.Design.fsproj" />
   </ItemGroup>
 
   <ItemGroup>
