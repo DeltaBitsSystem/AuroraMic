@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **New UI on desktop and phone.** Desktop: wider two-column window, a status
+  hero with a level meter and connection quality, a "Primeros pasos" guide,
+  a copyable address, a live session card, a separate Ajustes page and
+  floating notifications. Phone: one big microphone button whose halo
+  follows your voice, a selectable list of PCs, manual IP behind a toggle,
+  and a clearer noise-reduction switch. Both share one design system
+  (`AuroraMic.Design`).
+
 ### Added
 - **Desktop self-update (Velopack):** Windows installer (`Setup.exe`, per
   user, no admin), self-updating AppImage and macOS `.pkg`. Checks GitHub

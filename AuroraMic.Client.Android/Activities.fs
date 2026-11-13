@@ -119,6 +119,11 @@ module ApkInstaller =
 type AndroidApp(javaReference, handleOwnership) =
     inherit AvaloniaAndroidApplication<App>(javaReference, handleOwnership)
 
+    override _.CustomizeAppBuilder(builder) =
+        base.CustomizeAppBuilder(builder)
+            .WithInterFont()
+            .With(Avalonia.Media.FontManagerOptions(DefaultFamilyName = "fonts:Inter#Inter"))
+
 [<Activity(
     Label = "AuroraMic",
     Theme = "@style/MyTheme.NoActionBar",

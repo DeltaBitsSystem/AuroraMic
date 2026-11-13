@@ -27,6 +27,16 @@ module Icons =
             MaterialIcon.verticalAlignment VerticalAlignment.Center
         ]
 
+    /// Takes the foreground of its container (e.g. a button's text colour,
+    /// which changes on hover).
+    let tinted (kind: MaterialIconKind) (size: float) : IView =
+        create [
+            MaterialIcon.kind kind
+            MaterialIcon.width size
+            MaterialIcon.height size
+            MaterialIcon.verticalAlignment VerticalAlignment.Center
+        ]
+
     let iconSm (kind: MaterialIconKind) (color: string) : IView = icon kind 14.0 color
     let iconMd (kind: MaterialIconKind) (color: string) : IView = icon kind 16.0 color
     let iconLg (kind: MaterialIconKind) (color: string) : IView = icon kind 24.0 color
