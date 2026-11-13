@@ -105,6 +105,9 @@ module ViewsModule =
 
         let body =
             [ yield! toastItems
+              match Components.UI.updateBanner state dispatch with
+              | Some banner -> yield banner
+              | None -> ()
               match Components.UI.onboardingSection state dispatch with
               | Some onboarding -> yield onboarding
               | None -> ()
@@ -120,6 +123,7 @@ module ViewsModule =
               yield Components.UI.recordingSection state dispatch
               yield Components.UI.settingsSection state dispatch
               yield Components.UI.licenseSection state dispatch
+              yield Components.UI.aboutSection state dispatch
               yield! errorItems ]
 
         DockPanel.create [
@@ -145,16 +149,34 @@ module ViewsModule =
             state.Status <> Stopped
             || state.RecordingStatus <> NotRecording
 
-        if not active then
-            []
-        else
-            [ ([ "auroramic-ui-tick" ],
-               fun dispatch ->
-                   let timer = new DispatcherTimer(Interval = TimeSpan.FromMilliseconds 250.0)
-                   timer.Tick.Add(fun _ -> dispatch Tick)
-                   timer.Start()
-                   { new IDisposable with
-                       member _.Dispose() = timer.Stop() }) ]
+        let uiTick =
+            if not active then
+                []
+            else
+                [ ([ "auroramic-ui-tick" ],
+                   fun dispatch ->
+                       let timer = new DispatcherTimer(Interval = TimeSpan.FromMilliseconds 250.0)
+                       timer.Tick.Add(fun _ -> dispatch Tick)
+                       timer.Start()
+                       { new IDisposable with
+                           member _.Dispose() = timer.Stop() }) ]
+
+        // The server often runs for days from the tray, so re-check
+        // periodically instead of only at startup. The reducer ignores the
+        // tick while a check or download is already in flight.
+        let updateTick =
+            match state.Update with
+            | UpdatesUnsupported -> []
+            | _ ->
+                [ ([ "auroramic-update-check" ],
+                   fun dispatch ->
+                       let timer = new DispatcherTimer(Interval = Updater.checkInterval)
+                       timer.Tick.Add(fun _ -> dispatch (Update (CheckForUpdate false)))
+                       timer.Start()
+                       { new IDisposable with
+                           member _.Dispose() = timer.Stop() }) ]
+
+        uiTick @ updateTick
 
 type MainWindow() as this =
     inherit HostWindow()

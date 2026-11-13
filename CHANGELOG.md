@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Desktop self-update (Velopack):** Windows installer (`Setup.exe`, per
+  user, no admin), self-updating AppImage and macOS `.pkg`. Checks GitHub
+  Releases at startup and every 6 hours, downloads in the background with
+  delta packages, and installs on restart or on the next launch.
+- **Android self-update:** the app checks GitHub Releases on launch and hands
+  the new APK to the system installer. Compiled out with
+  `-p:AuroraMicSelfUpdate=false` for store builds.
+- "Acerca de" section with the app version and a manual update check.
+
+### Changed
+- Version comes from the git tag only; Android `versionCode` is derived from
+  it (`3.0.1` → 3000199). Local builds use 3000099, above the old 30000.
+- Release workflow publishes Velopack packages per runtime channel, a signed
+  APK (fails without the release keystore secrets) and creates the release
+  as a draft until every asset is uploaded.
+- Windows executable now has the AuroraMic icon.
+
 ## [3.0.0] - 2026-11-09
 
 ### Added

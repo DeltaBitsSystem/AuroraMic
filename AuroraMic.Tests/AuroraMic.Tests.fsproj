@@ -21,6 +21,7 @@
     <Compile Include="NetworkServerTests.fs" />
     <Compile Include="VirtualMicTests.fs" />
     <Compile Include="LicensingTests.fs" />
+    <Compile Include="ReleaseFeedTests.fs" />
     <Compile Include="NoiseSuppressionTests.fs" />
     <Compile Include="AudioOutputsTests.fs" />
     <Compile Include="SystemTrayTests.fs" />

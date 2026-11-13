@@ -10,7 +10,7 @@ $zip = Join-Path $root "publish\AuroraMic-$Version-$Runtime.zip"
 
 Write-Host "=== AuroraMic Windows Builder ==="
 dotnet publish (Join-Path $root "AuroraMic.Server.Desktop\AuroraMic.Server.Desktop.fsproj") `
-    -c Release -r $Runtime -o $publish
+    -c Release -r $Runtime -p:Version=$Version -o $publish
 
 Get-ChildItem -Path $publish -Recurse -Filter *.pdb | Remove-Item -Force
 if (Test-Path $zip) { Remove-Item $zip }

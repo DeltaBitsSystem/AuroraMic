@@ -94,6 +94,26 @@ module MainView =
             let discoveryActive = ctx.useState false
             let tick = ctx.useState 0
             let noiseSuppression = ctx.useState settings.Current.NoiseSuppression
+            let availableUpdate = ctx.useState (None: AppUpdate.Available option)
+            // None = idle, Some n = downloading (0..100).
+            let updateProgress = ctx.useState (None: int option)
+            let updateError = ctx.useState ""
+
+            // One check per launch: the phone app is short-lived, and a
+            // failure (offline, rate limit) is silent because it is not
+            // something the user asked for.
+            ctx.useEffect(
+                (fun () ->
+                    if AppUpdate.isSupported () then
+                        async {
+                            try
+                                let! found = AppUpdate.check ()
+                                Dispatcher.UIThread.Post(fun () -> availableUpdate.Set found)
+                            with ex ->
+                                printfn "Update check failed: %s" ex.Message
+                        }
+                        |> Async.Start),
+                [ EffectTrigger.AfterInit ])
 
             if not discoveryActive.Current then
                 discoveryActive.Set true
@@ -188,6 +208,21 @@ module MainView =
                 isConnecting.Set false
                 connectionLost.Set false
                 errorMsg.Set ""
+
+            let installUpdate (update: AppUpdate.Available) =
+                updateError.Set ""
+                updateProgress.Set (Some 0)
+                async {
+                    try
+                        do! AppUpdate.install update (fun percent ->
+                            Dispatcher.UIThread.Post(fun () -> updateProgress.Set (Some percent)))
+                        Dispatcher.UIThread.Post(fun () -> updateProgress.Set None)
+                    with ex ->
+                        Dispatcher.UIThread.Post(fun () ->
+                            updateProgress.Set None
+                            updateError.Set ex.Message)
+                }
+                |> Async.Start
 
             let lost = connectionLost.Current && isRunning.Current
 
@@ -380,8 +415,73 @@ module MainView =
                     ] :> IView
                 ]
 
+            let updateCard =
+                match availableUpdate.Current with
+                | None -> None
+                | Some update ->
+                    let sizeMb = float update.SizeBytes / (1024.0 * 1024.0)
+                    Some (
+                        card [
+                            StackPanel.create [
+                                StackPanel.orientation Orientation.Horizontal
+                                StackPanel.spacing 8.0
+                                StackPanel.children [
+                                    sectionTitle "Actualización disponible"
+                                    statusBadge update.Version primary
+                                ]
+                            ] :> IView
+                            match updateProgress.Current with
+                            | Some percent ->
+                                ProgressBar.create [
+                                    ProgressBar.minimum 0.0
+                                    ProgressBar.maximum 100.0
+                                    ProgressBar.value (float percent)
+                                    ProgressBar.height 8.0
+                                    ProgressBar.foreground (SolidColorBrush(Color.Parse primary))
+                                    ProgressBar.background (SolidColorBrush(Color.Parse bgInput))
+                                ] :> IView
+                                TextBlock.create [
+                                    TextBlock.text (
+                                        if percent >= 100 then "Abriendo el instalador de Android…"
+                                        else $"Descargando… {percent}%%")
+                                    TextBlock.fontSize 11.0
+                                    TextBlock.foreground textSecondary
+                                ] :> IView
+                            | None ->
+                                TextBlock.create [
+                                    TextBlock.text (
+                                        $"AuroraMic {update.Version} ({sizeMb:F0} MB). Android te va a pedir confirmar la instalación; tu configuración se mantiene.")
+                                    TextBlock.fontSize 11.0
+                                    TextBlock.foreground textSecondary
+                                    TextBlock.textWrapping TextWrapping.Wrap
+                                ] :> IView
+                                if not (String.IsNullOrWhiteSpace updateError.Current) then
+                                    TextBlock.create [
+                                        TextBlock.text updateError.Current
+                                        TextBlock.fontSize 11.0
+                                        TextBlock.foreground warning
+                                        TextBlock.textWrapping TextWrapping.Wrap
+                                    ] :> IView
+                                Button.create [
+                                    Button.content "Actualizar"
+                                    Button.background primary
+                                    Button.foreground "#ffffff"
+                                    Button.cornerRadius 8.0
+                                    Button.padding (14.0, 8.0)
+                                    Button.isEnabled (not isRunning.Current)
+                                    Button.onClick (fun _ -> installUpdate update)
+                                ] :> IView
+                                if isRunning.Current then
+                                    TextBlock.create [
+                                        TextBlock.text "Detené el micrófono para actualizar."
+                                        TextBlock.fontSize 10.0
+                                        TextBlock.foreground textMuted
+                                    ] :> IView
+                        ])
+
             let cards =
-                [ statusCard ]
+                (updateCard |> Option.toList)
+                @ [ statusCard ]
                 @ (micCard |> Option.toList)
                 @ (errorCard |> Option.toList)
                 @ (discoveredCard |> Option.toList)

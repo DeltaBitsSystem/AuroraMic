@@ -11,6 +11,7 @@
     <Compile Include="NoiseSuppression.fs" />
     <Compile Include="AndroidMic.fs" />
     <Compile Include="DiscoveryListener.fs" />
+    <Compile Include="AppUpdate.fs" />
     <Compile Include="MainView.fs" />
   </ItemGroup>
 

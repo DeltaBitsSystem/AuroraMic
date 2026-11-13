@@ -4,8 +4,15 @@
     <TargetFramework>net10.0-android</TargetFramework>
     <SupportedOSPlatformVersion>28</SupportedOSPlatformVersion>
     <ApplicationId>com.auroramic.app</ApplicationId>
-    <ApplicationVersion>30000</ApplicationVersion>
-    <ApplicationDisplayVersion>3.0.0</ApplicationDisplayVersion>
+    <!-- Local builds use these; the release workflow derives both from the
+         git tag (see ReleaseFeed.androidVersionCode for the scheme). -->
+    <ApplicationVersion>3000099</ApplicationVersion>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+
+    <!-- GitHub builds update themselves from Releases. Store builds must
+         pass -p:AuroraMicSelfUpdate=false (no REQUEST_INSTALL_PACKAGES). -->
+    <AuroraMicSelfUpdate Condition="'$(AuroraMicSelfUpdate)' == ''">true</AuroraMicSelfUpdate>
+    <DefineConstants Condition="'$(AuroraMicSelfUpdate)' == 'true'">$(DefineConstants);AURORAMIC_SELF_UPDATE</DefineConstants>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
 

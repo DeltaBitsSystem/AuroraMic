@@ -23,13 +23,19 @@ module Program =
 
             Console.SetOut writer
             Console.SetError writer
-            printfn "AuroraMic %s starting on %s" "3.0.0" Runtime.InteropServices.RuntimeInformation.OSDescription
+            printfn "AuroraMic %s starting on %s" (Updater.currentVersion ()) Runtime.InteropServices.RuntimeInformation.OSDescription
         with ex ->
             // Never prevent the app from starting because logging failed.
             Console.Error.WriteLine($"Logging setup error: {ex.Message}")
 
     [<EntryPoint>]
     let main (args: string[]) =
+        // Must run first: Velopack's installer and updater launch the app with
+        // hook arguments (install, update, uninstall) and expect it to handle
+        // them and exit before any window opens. It also applies an update
+        // downloaded in a previous session.
+        Velopack.VelopackApp.Build().Run()
+
         configureLogging ()
         AppDomain.CurrentDomain.ProcessExit.Add(fun _ ->
             Discovery.stop ()

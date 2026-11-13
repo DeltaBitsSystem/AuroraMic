@@ -21,6 +21,8 @@
   </ItemGroup>
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Explorer, taskbar and the Velopack shortcut use the exe icon. -->
+    <ApplicationIcon>..\packaging\auroramic.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(EnableNativeAot)' == 'true'">
