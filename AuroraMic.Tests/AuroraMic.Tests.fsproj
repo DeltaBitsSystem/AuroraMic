@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="AudioHardwareFactAttribute.fs" />
+    <Compile Include="ProtocolTests.fs" />
+    <Compile Include="JitterBufferTests.fs" />
+    <Compile Include="AudioRecorderTests.fs" />
     <Compile Include="ConfigTests.fs" />
     <Compile Include="ClientConfigTests.fs" />
     <Compile Include="NetworkInfoTests.fs" />
@@ -13,20 +17,29 @@
     <Compile Include="ClientHandshakeTests.fs" />
     <Compile Include="AudioFormatTests.fs" />
     <Compile Include="DiscoveryTests.fs" />
+    <Compile Include="ErrorHandlerTests.fs" />
+    <Compile Include="NetworkServerTests.fs" />
+    <Compile Include="VirtualMicTests.fs" />
+    <Compile Include="LicensingTests.fs" />
+    <Compile Include="NoiseSuppressionTests.fs" />
+    <Compile Include="AudioOutputsTests.fs" />
+    <Compile Include="SystemTrayTests.fs" />
+    <Compile Include="AudioMeterTests.fs" />
     <Compile Include="IntegrationTests.fs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.7.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="coverlet.collector" Version="6.0.4">
+    <PackageReference Include="coverlet.collector" Version="10.0.1">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Update="FSharp.Core" Version="10.1.301" />
   </ItemGroup>
 
   <ItemGroup>

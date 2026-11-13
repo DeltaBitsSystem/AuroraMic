@@ -4,14 +4,17 @@
     <TargetFramework>net10.0-android</TargetFramework>
     <SupportedOSPlatformVersion>28</SupportedOSPlatformVersion>
     <ApplicationId>com.auroramic.app</ApplicationId>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>30000</ApplicationVersion>
+    <ApplicationDisplayVersion>3.0.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
 
-    <AndroidLinkMode>SdkOnly</AndroidLinkMode>
+    <AndroidLinkMode Condition="'$(Configuration)' == 'Debug'">None</AndroidLinkMode>
+    <AndroidLinkMode Condition="'$(Configuration)' != 'Debug'">SdkOnly</AndroidLinkMode>
+
+    <NoWarn>XA0141</NoWarn>
   </PropertyGroup>
- 
+
   <ItemGroup>
     <AndroidResource Include="Icon.png">
       <Link>Resources\drawable\Icon.png</Link>
@@ -22,13 +25,18 @@
     <Compile Include="Activities.fs" />
   </ItemGroup>
 
+  <!-- NOTE: lib/<abi>/libc++_shared.so is picked up automatically by the
+       .NET Android SDK. It is required by SoundFlow's WebRTC APM native
+       library; without it the APM dlopen fails and AuroraMic falls back to
+       its built-in DSP. Files come from the Android NDK. -->
+
   <ItemGroup>
-    <PackageReference Include="Avalonia.Android" Version="11.3.14" />
-    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0.1" />
-    <PackageReference Update="FSharp.Core" Version="10.1.300" />
+    <PackageReference Include="Avalonia.Android" Version="12.1.0" />
+    <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.2.0.2" />
+    <PackageReference Update="FSharp.Core" Version="10.1.301" />
   </ItemGroup>
 
-  <ItemGroup> 
+  <ItemGroup>
     <ProjectReference Include="..\AuroraMic.Client\AuroraMic.Client.fsproj" />
   </ItemGroup>
 </Project>

@@ -6,7 +6,13 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <SelfContained>true</SelfContained>
     <DebugType>embedded</DebugType>
-    <PublishAot>true</PublishAot>
+    <!-- NativeAOT produces the smallest binary, but SDK 10.0.302 ships an
+         ILCompiler with a high-severity advisory. Keep it opt-in until the
+         toolchain is updated; the default release build is a self-contained
+         single file, which is cross-platform and reproducible. -->
+    <PublishAot Condition="'$(EnableNativeAot)' == 'true'">true</PublishAot>
+    <PublishSingleFile Condition="'$(EnableNativeAot)' != 'true'">true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <InvariantGlobalization>true</InvariantGlobalization>
     <StripSymbols>true</StripSymbols>
   </PropertyGroup>
@@ -17,10 +23,20 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
+  <ItemGroup Condition="'$(EnableNativeAot)' == 'true'">
+    <!-- The SDK 10.0.302 ILCompiler package has GHSA-p3jp-9v83-76w9. This
+         suppression is only for opt-in AOT builds; the default release is a
+         self-contained single file. Remove it after updating the SDK. -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-p3jp-9v83-76w9" />
+  </ItemGroup>
+
   <ItemGroup>
-    <PackageReference Include="Avalonia.Desktop" Version="11.3.14" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Wayland" Version="12.1.0" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.14" />
+    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+    <PackageReference Update="FSharp.Core" Version="10.1.301" />
   </ItemGroup>
 
   <ItemGroup>

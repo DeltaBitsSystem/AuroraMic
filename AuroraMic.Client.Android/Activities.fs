@@ -1,5 +1,6 @@
 namespace AuroraMic.Client.Android
 
+open System
 open Android.App
 open Android.Content
 open Android.Content.PM
@@ -23,7 +24,7 @@ type AudioStreamingService() =
     override this.OnStartCommand(_, _, _) =
         let notification = this.BuildNotification()
         this.StartForeground(1, notification, ForegroundService.TypeMicrophone)
-        StartCommandResult.Sticky
+        StartCommandResult.NotSticky
 
     override this.OnDestroy() =
         base.OnDestroy()
@@ -68,24 +69,23 @@ module ForegroundServiceHelper =
         )
         serviceIntent <- None
 
+[<Application>]
+type AndroidApp(javaReference, handleOwnership) =
+    inherit AvaloniaAndroidApplication<App>(javaReference, handleOwnership)
+
 [<Activity(
-    Label = "AuroraMic.Client",
+    Label = "AuroraMic",
     Theme = "@style/MyTheme.NoActionBar",
     MainLauncher = true,
     ConfigurationChanges = (ConfigChanges.Orientation ||| ConfigChanges.ScreenSize ||| ConfigChanges.UiMode))>]
 type MainActivity() =
-    inherit AvaloniaMainActivity<App>()
-    
-    override this.CustomizeAppBuilder(builder) =
-        base.CustomizeAppBuilder(builder)
-            .WithInterFont()
-    
+    inherit AvaloniaMainActivity()
+
     override this.OnRequestPermissionsResult(requestCode, permissions, grantResults) =
         base.OnRequestPermissionsResult(requestCode, permissions, grantResults)
-    
+
     override this.OnCreate(savedInstanceState) =
         base.OnCreate(savedInstanceState)
-        
 
         let permissionsToRequest = [|
             yield Android.Manifest.Permission.RecordAudio

@@ -6,20 +6,43 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <Compile Include="Config.fs" />
+    <Compile Include="AudioRecorder.fs" />
+    <Compile Include="AudioEngine.fs" />
+    <Compile Include="JitterBuffer.fs" />
+    <Compile Include="NetworkInfo.fs" />
+    <Compile Include="AudioOutputs.fs" />
+    <Compile Include="VirtualMic.fs" />
+    <Compile Include="NetworkServer.fs" />
+    <Compile Include="Discovery.fs" />
+    <Compile Include="SystemTray.fs" />
+    <Compile Include="Types.fs" />
+    <Compile Include="Msg.fs" />
+    <Compile Include="AppState.fs" />
+    <Compile Include="Views\Theme.fs" />
+    <Compile Include="Views\Icons.fs" />
+    <Compile Include="Views\Components\UI.fs" />
+    <Compile Include="Program.fs" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="App.fs" />
+    <ProjectReference Include="..\AuroraMic.Shared\AuroraMic.Shared.fsproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="11.3.14" />
-    <PackageReference Include="Avalonia.FuncUI" Version="1.5.2" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.14" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.14" />
+    <None Include="..\packaging\auroramic.png" CopyToOutputDirectory="PreserveNewest" Link="auroramic.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.0" />
+    <PackageReference Include="Avalonia.FuncUI" Version="2.0.0-preview1" />
+    <PackageReference Include="Avalonia.FuncUI.Elmish" Version="2.0.0-preview1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.0" />
+    <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.14" />
-    <PackageReference Include="SoundFlow" Version="1.4.1" />
+    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+    <PackageReference Include="SoundFlow" Version="1.4.2" />
+    <PackageReference Update="FSharp.Core" Version="10.1.301" />
   </ItemGroup>
 </Project>
