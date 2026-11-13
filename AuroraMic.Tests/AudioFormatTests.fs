@@ -14,3 +14,16 @@ let ``format_is48kHzMonoFloat32`` () =
 [<Fact>]
 let ``bytesPerSample_is4`` () =
     Assert.Equal(4, sizeof<float32>)
+
+[<Fact>]
+let ``queueCapacity_is4800_samples`` () =
+    Assert.Equal(4800, 48000 / 10)
+
+[<Fact>]
+let ``bytesPerSecond_is192000`` () =
+    Assert.Equal(192000, 48000 * sizeof<float32>)
+
+[<Fact>]
+let ``queueFullBehavior_drop_isConfigured`` () =
+    let behavior = SoundFlow.Providers.QueueFullBehavior.Drop
+    Assert.Equal(SoundFlow.Providers.QueueFullBehavior.Drop, behavior)

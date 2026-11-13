@@ -6,22 +6,27 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <Compile Include="OptionExtensions.fs" />
+    <Compile Include="ClientConfig.fs" />
+    <Compile Include="NoiseSuppression.fs" />
+    <Compile Include="AndroidMic.fs" />
+    <Compile Include="DiscoveryListener.fs" />
+    <Compile Include="MainView.fs" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="App.fs" />
+    <ProjectReference Include="..\AuroraMic.Shared\AuroraMic.Shared.fsproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="11.3.14" />
-    <PackageReference Include="Avalonia.FuncUI" Version="1.5.2" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.14" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.14" />
+    <PackageReference Include="Avalonia" Version="12.1.0" />
+    <PackageReference Include="Avalonia.FuncUI" Version="2.0.0-preview1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.0" />
     <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="Avalonia.Diagnostics" Version="11.3.14" />
-    <PackageReference Include="SoundFlow" Version="1.4.1" />
+    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+    <PackageReference Include="SoundFlow" Version="1.4.2" />
+    <PackageReference Include="SoundFlow.Extensions.WebRtc.Apm" Version="1.4.2" />
+    <PackageReference Update="FSharp.Core" Version="10.1.301" />
   </ItemGroup>
-
-
 </Project>

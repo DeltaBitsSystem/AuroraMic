@@ -1,0 +1,159 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Validate semver tag
+      run: |
+        TAG="${GITHUB_REF#refs/tags/v}"
+        if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]]; then
+          echo "Error: Invalid semver tag: $TAG"
+          exit 1
+        fi
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+    - name: Run tests
+      run: dotnet test AuroraMic.Tests/AuroraMic.Tests.fsproj -c Release
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+    - name: Publish
+      run: dotnet publish AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj -c Release -r linux-x64 -o publish/server
+    - name: Package
+      run: |
+        mkdir -p dist
+        find publish/server -name '*.pdb' -delete
+        cd publish/server
+        zip -r "../../dist/AuroraMic-${GITHUB_REF_NAME}-linux-x64.zip" .
+        cd ../..
+    - name: Build AppImage (best effort)
+      continue-on-error: true
+      run: |
+        dotnet tool install -g DotnetPackaging.Tool
+        export PATH="$PATH:$HOME/.dotnet/tools"
+        packaging/build-appimage.sh "${GITHUB_REF_NAME#v}" x86_64
+        cp publish/AuroraMic-*.AppImage dist/ 2>/dev/null || true
+    - uses: actions/upload-artifact@v4
+      with:
+        name: release-linux
+        path: dist/*
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+    - name: Publish
+      run: dotnet publish AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj -c Release -r win-x64 -o publish/server
+    - name: Package
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force dist | Out-Null
+        Get-ChildItem -Path publish/server -Recurse -Filter *.pdb | Remove-Item -Force
+        Compress-Archive -Path publish/server/* -DestinationPath "dist/AuroraMic-${env:GITHUB_REF_NAME}-win-x64.zip"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: release-windows
+        path: dist/*
+
+  build-macos:
+    needs: test
+    runs-on: macos-14
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+    - name: Package arm64
+      run: |
+        mkdir -p dist
+        packaging/build-macos.sh "${GITHUB_REF_NAME#v}" osx-arm64
+        cp publish/AuroraMic-*.dmg dist/
+    - name: Package x64
+      run: |
+        packaging/build-macos.sh "${GITHUB_REF_NAME#v}" osx-x64
+        cp publish/AuroraMic-*.dmg dist/
+    - uses: actions/upload-artifact@v4
+      with:
+        name: release-macos
+        path: dist/*
+
+  build-android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+        workloads: android
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 17
+    - name: Build
+      run: dotnet build AuroraMic.Client.Android/AuroraMic.Client.Android.fsproj -c Release
+    - name: Collect APK
+      run: |
+        mkdir -p dist
+        APK=$(find AuroraMic.Client.Android/bin/Release/net10.0-android -name '*-Signed.apk' | head -1)
+        if [ -z "$APK" ]; then APK=$(find AuroraMic.Client.Android/bin/Release/net10.0-android -name '*.apk' | head -1); fi
+        cp "$APK" "dist/AuroraMic-${GITHUB_REF_NAME}-android.apk"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: release-android
+        path: dist/*
+
+  publish:
+    needs: [validate, build-linux, build-windows, build-macos, build-android]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: release-*
+        path: dist
+        merge-multiple: true
+    - name: Generate checksums
+      run: |
+        cd dist
+        find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+        cat SHA256SUMS
+    - name: Create release
+      uses: softprops/action-gh-release@v2
+      with:
+        body: |
+          ## AuroraMic ${{ github.ref_name }}
+
+          - Audio reliability: sequenced packets, jitter buffer and packet-loss concealment.
+          - One-click virtual microphone on Linux; VB-Cable/BlackHole detection on Windows/macOS.
+          - WebRTC noise suppression and AGC on the phone.
+          - Offline Pro licensing with a 14-day trial.
+
+          Downloads are attached below with SHA-256 checksums.
+        files: |
+          dist/*
+        generate_release_notes: true

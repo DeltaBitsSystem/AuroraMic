@@ -1,34 +1,45 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
 
-VERSION="${1:-1.1.0}"
+VERSION="${1:-3.0.0}"
+ARCH="${2:-x86_64}"
+case "$ARCH" in
+    x86_64|amd64) RID="linux-x64" ;;
+    aarch64|arm64) RID="linux-arm64" ;;
+    *) RID="linux-$ARCH" ;;
+esac
 SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PROJECT_DIR="$SCRIPT_DIR"
-PUBLISH_DIR="$PROJECT_DIR/publish/server-aot"
-OUTPUT="$PROJECT_DIR/publish/AuroraMic-${VERSION}-x86_64.AppImage"
+PUBLISH_DIR="$SCRIPT_DIR/publish/server-linux-$ARCH"
+OUTPUT="$SCRIPT_DIR/publish/AuroraMic-${VERSION}-${ARCH}.AppImage"
+ICON="$SCRIPT_DIR/packaging/icons/256x256/auroramic.png"
 
 echo "=== AuroraMic AppImage Builder ==="
 echo "Version: $VERSION"
-echo ""
+echo "Arch:    $ARCH"
+echo
 
-# 1. NativeAOT publish
-echo "[1/3] Publishing NativeAOT..."
-dotnet publish "$PROJECT_DIR/AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj" \
-    -c Release \
-    -r linux-x64 \
-    -o "$PUBLISH_DIR"
-
-# 2. Generate icon PNG if missing
-ICON_SRC="$PROJECT_DIR/packaging/icons/256x256/auroramic.png"
-if [ ! -f "$ICON_SRC" ]; then
-    echo "Generating icon PNG from SVG..."
-    mkdir -p "$PROJECT_DIR/packaging/icons/256x256"
-    rsvg-convert -w 256 -h 256 "$PROJECT_DIR/packaging/auroramic.svg" -o "$ICON_SRC"
+if ! command -v dotnetpackager >/dev/null 2>&1; then
+    echo "Error: dotnetpackager is required."
+    echo "Install it with: dotnet tool install -g DotnetPackaging.Tool"
+    exit 1
 fi
 
-# 3. Build AppImage
-echo "[2/3] Building AppImage..."
-cp "$ICON_SRC" "$PUBLISH_DIR/auroramic.png"
+echo "[1/3] Publishing self-contained server..."
+dotnet publish "$SCRIPT_DIR/AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj" \
+    -c Release \
+    -r "$RID" \
+    -o "$PUBLISH_DIR"
+
+echo "[2/3] Preparing icon..."
+find "$PUBLISH_DIR" -name '*.pdb' -delete 2>/dev/null || true
+mkdir -p "$PUBLISH_DIR"
+# The server project already copies auroramic.png into a RID publish; keep a
+# fallback for custom publish directories.
+if [ ! -f "$PUBLISH_DIR/auroramic.png" ]; then
+    cp "$ICON" "$PUBLISH_DIR/auroramic.png"
+fi
+
+echo "[3/3] Building AppImage..."
 dotnetpackager appimage from-directory \
     --directory "$PUBLISH_DIR" \
     --output "$OUTPUT" \
@@ -39,7 +50,8 @@ dotnetpackager appimage from-directory \
     --summary "Wireless desktop microphone via UDP" \
     --main-category Audio
 
-echo ""
+chmod +x "$OUTPUT"
+echo
 echo "=== Done ==="
 echo "Output: $OUTPUT"
 ls -lh "$OUTPUT"

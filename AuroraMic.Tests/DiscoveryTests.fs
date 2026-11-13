@@ -2,7 +2,6 @@ module AuroraMic.Tests.DiscoveryTests
 
 open Xunit
 open AuroraMic.Server.Discovery
-open AuroraMic.Client.DiscoveryListener
 
 [<Fact>]
 let ``discoveryMarker_isCorrectFormat`` () =
@@ -54,38 +53,43 @@ let ``serverParse_emptyString_returnsNone`` () =
 
 [<Fact>]
 let ``clientParse_validMessage_returnsSomePort`` () =
-    let result = parseDiscoveryMessage "AURORAMIC:50006"
+    let result = AuroraMic.Client.DiscoveryListener.parseDiscoveryMessage "AURORAMIC:50006"
     Assert.Equal(Some 50006, result)
 
 [<Fact>]
 let ``clientParse_wrongMarker_returnsNone`` () =
-    let result = parseDiscoveryMessage "WRONG:50006"
+    let result = AuroraMic.Client.DiscoveryListener.parseDiscoveryMessage "WRONG:50006"
     Assert.Equal(None, result)
 
 [<Fact>]
 let ``clientParse_noColon_returnsNone`` () =
-    let result = parseDiscoveryMessage "AURORAMIC50006"
+    let result = AuroraMic.Client.DiscoveryListener.parseDiscoveryMessage "AURORAMIC50006"
     Assert.Equal(None, result)
 
 [<Fact>]
 let ``clientParse_badPort_returnsNone`` () =
-    let result = parseDiscoveryMessage "AURORAMIC:notanumber"
+    let result = AuroraMic.Client.DiscoveryListener.parseDiscoveryMessage "AURORAMIC:notanumber"
     Assert.Equal(None, result)
 
 [<Fact>]
 let ``clientParse_emptyString_returnsNone`` () =
-    let result = parseDiscoveryMessage ""
+    let result = AuroraMic.Client.DiscoveryListener.parseDiscoveryMessage ""
     Assert.Equal(None, result)
 
 [<Fact>]
 let ``discoveryListener_startStop_noException`` () =
-    stop()
-    start (fun _ -> ())
+    AuroraMic.Client.DiscoveryListener.stop()
+    AuroraMic.Client.DiscoveryListener.start (fun _ -> ())
     System.Threading.Thread.Sleep(100)
-    stop()
+    AuroraMic.Client.DiscoveryListener.stop()
 
 [<Fact>]
 let ``discoveryListener_getServers_afterStop_isEmpty`` () =
-    stop()
-    let servers = getServers()
+    AuroraMic.Client.DiscoveryListener.stop()
+    let servers = AuroraMic.Client.DiscoveryListener.getServers()
     Assert.Empty(servers)
+
+[<Fact>]
+let ``clientParse_rejectsMarkerPrefix`` () =
+    let result = AuroraMic.Client.DiscoveryListener.parseDiscoveryMessage "AURORAMICX:50006"
+    Assert.Equal(None, result)
