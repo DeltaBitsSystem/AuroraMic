@@ -20,6 +20,7 @@ echo "RID:     $RID"
 dotnet publish "$SCRIPT_DIR/AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj" \
     -c Release \
     -r "$RID" \
+    -p:Version="$VERSION" \
     -o "$PUBLISH_DIR"
 
 find "$PUBLISH_DIR" -name '*.pdb' -delete 2>/dev/null || true

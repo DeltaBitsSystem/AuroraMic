@@ -32,10 +32,22 @@ type LicenseMsg =
     | Deactivate
     | Refresh
 
+type UpdateMsg =
+    /// `manual` = the user pressed the button, so report "up to date" and
+    /// errors as toasts. Background checks stay silent when offline.
+    | CheckForUpdate of manual: bool
+    | UpdateFound of version: string * manual: bool
+    | NoUpdateFound of manual: bool
+    | UpdateProgress of version: string * percent: int
+    | UpdateDownloaded of version: string
+    | UpdateError of message: string * manual: bool
+    | RestartToUpdate
+
 type Msg =
     | Server of ServerMsg
     | Recording of RecordingMsg
     | License of LicenseMsg
+    | Update of UpdateMsg
     | ShowToast of ToastKind * string
     | DismissToast of DateTime
     | ClearError

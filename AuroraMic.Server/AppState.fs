@@ -40,6 +40,13 @@ module AppState =
         let license = Licensing.evaluate ()
         let virtualMic = VirtualMic.detect ()
 
+        let initialUpdate =
+            if not (Updater.isSupported ()) then UpdatesUnsupported
+            else
+                match Updater.downloadedVersion () with
+                | Some version -> UpdateReady version
+                | None -> UpToDate
+
         let validOutput =
             if outputs |> List.contains settings.OutputDevice then settings.OutputDevice
             elif settings.VirtualMicEnabled then
@@ -68,6 +75,8 @@ module AppState =
               LicenseKeyInput = ""
               LocalIps = ips
               AvailableOutputs = outputs
+              AppVersion = Updater.currentVersion ()
+              Update = initialUpdate
               Toasts = [] }
 
         let autoStart =
@@ -75,9 +84,14 @@ module AppState =
             | null -> false
             | value -> value = "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase)
 
-        log $"AppState.init done (autostart={autoStart})"
+        let updateCheck =
+            match initialUpdate with
+            | UpToDate -> Cmd.ofMsg (Update (CheckForUpdate false))
+            | _ -> Cmd.none
+
+        log $"AppState.init done (autostart={autoStart}, version={state.AppVersion}, update={initialUpdate})"
         state,
-        (if autoStart then Cmd.ofMsg (Server Start) else Cmd.none)
+        Cmd.batch [ (if autoStart then Cmd.ofMsg (Server Start) else Cmd.none); updateCheck ]
 
     let private handleStartRecording (state: State) : State * Cmd<Msg> =
         // Re-evaluate so an expired trial is caught even if the app stayed open.
@@ -344,8 +358,81 @@ module AppState =
                 persist next
                 next, Cmd.ofMsg (ShowToast (ToastInfo, "Micrófono virtual desactivado"))
 
+    /// Downloads in the background. Velopack reports every percent; only
+    /// changes are dispatched so the UI re-renders at most ~100 times.
+    let private downloadUpdate (version: string) : Cmd<Msg> =
+        Cmd.ofEffect (fun dispatch ->
+            let mutable last = -1
+            let onProgress percent =
+                if percent <> last then
+                    last <- percent
+                    dispatch (Update (UpdateProgress (version, percent)))
+
+            async {
+                try
+                    let! downloaded = Updater.download onProgress
+                    dispatch (Update (UpdateDownloaded downloaded))
+                with ex ->
+                    dispatch (Update (UpdateError (ex.Message, false)))
+            }
+            |> Async.Start)
+
+    let private handleUpdate (msg: UpdateMsg) (state: State) : State * Cmd<Msg> =
+        match msg with
+        | CheckForUpdate manual ->
+            match state.Update with
+            | UpdatesUnsupported ->
+                state,
+                (if manual then
+                     Cmd.ofMsg (ShowToast (ToastInfo, "Esta copia no se instaló con el instalador, así que no se actualiza sola. Descargá la última versión desde GitHub."))
+                 else Cmd.none)
+            // Never start a second check or download on top of the first.
+            | CheckingForUpdate
+            | DownloadingUpdate _
+            | UpdateReady _ -> state, Cmd.none
+            | UpToDate
+            | UpdateFailed _ ->
+                { state with Update = CheckingForUpdate },
+                Cmd.OfAsync.either
+                    Updater.check
+                    ()
+                    (function
+                     | Some version -> Update (UpdateFound (version, manual))
+                     | None -> Update (NoUpdateFound manual))
+                    (fun ex -> Update (UpdateError (ex.Message, manual)))
+        | UpdateFound (version, manual) ->
+            { state with Update = DownloadingUpdate (version, 0) },
+            Cmd.batch [
+                downloadUpdate version
+                (if manual then Cmd.ofMsg (ShowToast (ToastInfo, $"Descargando AuroraMic {version}…")) else Cmd.none) ]
+        | NoUpdateFound manual ->
+            { state with Update = UpToDate },
+            (if manual then Cmd.ofMsg (ShowToast (ToastSuccess, $"Ya tenés la última versión ({state.AppVersion}).")) else Cmd.none)
+        | UpdateProgress (version, percent) ->
+            match state.Update with
+            | DownloadingUpdate _ -> { state with Update = DownloadingUpdate (version, percent) }, Cmd.none
+            | _ -> state, Cmd.none
+        | UpdateDownloaded version ->
+            { state with Update = UpdateReady version },
+            Cmd.ofMsg (ShowToast (ToastSuccess, $"AuroraMic {version} está lista. Se instala al reiniciar."))
+        | UpdateError (message, manual) ->
+            log $"update error: {message}"
+            { state with Update = UpdateFailed message },
+            (if manual then Cmd.ofMsg (ShowToast (ToastWarning, $"No se pudo buscar actualizaciones: {message}")) else Cmd.none)
+        | RestartToUpdate ->
+            match state.Update with
+            | UpdateReady _ ->
+                // Stop recording first so the WAV header is finalized.
+                if state.RecordingStatus <> NotRecording then
+                    AudioRecorder.stopRecording () |> ignore
+                SystemTray.prepareForExit ()
+                Updater.applyAndRestart ()
+                state, Cmd.none
+            | _ -> state, Cmd.none
+
     let update (msg: Msg) (state: State) : State * Cmd<Msg> =
         match msg with
+        | Update updateMsg -> handleUpdate updateMsg state
         | Server serverMsg ->
             match serverMsg with
             | Start ->

@@ -44,6 +44,24 @@ Use your phone as a reliable wireless microphone for your desktop computer.
 - System tray support
 - No internet connection required
 
+## Download
+
+Get the latest build from [GitHub Releases](https://github.com/DeltaBitsSystem/AuroraMic/releases/latest):
+
+| Platform | File |
+|---|---|
+| Windows | `AuroraMic-win-x64-Setup.exe` (no admin needed) or `-Portable.zip` |
+| Linux | the `linux-x64` `.AppImage` |
+| macOS | the `osx-arm64` (Apple Silicon) or `osx-x64` (Intel) `.pkg` |
+| Android | `AuroraMic-android.apk` |
+
+**Install once; AuroraMic updates itself.** The desktop app checks GitHub
+Releases at startup and every 6 hours, downloads the update in the background
+(only the changed parts when possible) and installs it the next time it
+starts, or right away with **Reiniciar y actualizar**. The Android app checks on
+launch and hands the new APK to the system installer. The only request is the
+public release list; nothing about you or your audio is sent.
+
 ## Quick Start
 
 1. Install and open **AuroraMic Server** on your desktop.
@@ -142,7 +160,7 @@ noise suppression loads on Android; the files live in
 # Server (Windows/Linux/macOS)
 dotnet publish AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj -c Release -r linux-x64 -o publish/server
 
-# Android APK
+# Android APK (debug-signed; use -p:AuroraMicSelfUpdate=false for a store build)
 dotnet build AuroraMic.Client.Android/AuroraMic.Client.Android.fsproj -c Release
 
 # Tests
@@ -154,6 +172,11 @@ packaging/build-macos.sh 3.0.0 osx-arm64
 # Windows zip (run on Windows)
 pwsh packaging/build-windows.ps1 -Version 3.0.0
 ```
+
+Local builds are not self-updating: only copies installed from a release
+(Velopack installer/AppImage, signed APK) update themselves. Releases are
+built by `.github/workflows/release.yml` when a `vX.Y.Z` tag is pushed; see
+[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
 
 The release build is a self-contained single file. NativeAOT is opt-in with
 `-p:EnableNativeAot=true` and currently experimental: SDK 10.0.302 ships an

@@ -28,6 +28,7 @@ echo "[1/3] Publishing self-contained server..."
 dotnet publish "$SCRIPT_DIR/AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj" \
     -c Release \
     -r "$RID" \
+    -p:Version="$VERSION" \
     -o "$PUBLISH_DIR"
 
 echo "[2/3] Preparing icon..."

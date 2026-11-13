@@ -695,6 +695,88 @@ module UI =
             ] :> IView
         ]
 
+    /// A slim banner only while there is something to say: downloading, or
+    /// ready to restart. Up-to-date and unsupported copies show nothing here;
+    /// the version and manual check live in `aboutSection`.
+    let updateBanner (state: State) (dispatch: Msg -> unit) : IView option =
+        match state.Update with
+        | DownloadingUpdate (version, percent) ->
+            Some (
+                sectionCard $"Descargando AuroraMic {version}" (Some MaterialIconKind.Download) [
+                    ProgressBar.create [
+                        ProgressBar.minimum 0.0
+                        ProgressBar.maximum 100.0
+                        ProgressBar.value (float percent)
+                        ProgressBar.height 6.0
+                        ProgressBar.foreground Theme.accent
+                    ] :> IView
+                    TextBlock.create [
+                        TextBlock.text $"{percent}%% · podés seguir usando la app"
+                        TextBlock.fontSize Theme.fontTiny
+                        TextBlock.foreground Theme.textMuted
+                    ] :> IView
+                ])
+        | UpdateReady version ->
+            let streaming = match state.Status with Running (Some _) -> true | _ -> false
+            Some (
+                sectionCard $"AuroraMic {version} lista" (Some MaterialIconKind.Update) [
+                    TextBlock.create [
+                        TextBlock.text (
+                            if streaming then
+                                "Se instala sola la próxima vez que abras AuroraMic. Si reiniciás ahora, el teléfono se reconecta en unos segundos."
+                            else
+                                "Se instala sola la próxima vez que abras AuroraMic, o reiniciá ahora.")
+                        TextBlock.fontSize Theme.fontSmall
+                        TextBlock.foreground Theme.textSecondary
+                        TextBlock.textWrapping TextWrapping.Wrap
+                    ] :> IView
+                    primaryButton "Reiniciar y actualizar" (Some MaterialIconKind.Restart) (fun _ ->
+                        dispatch (Update RestartToUpdate))
+                ])
+        | UpdatesUnsupported
+        | UpToDate
+        | CheckingForUpdate
+        | UpdateFailed _ -> None
+
+    let aboutSection (state: State) (dispatch: Msg -> unit) : IView =
+        let status =
+            match state.Update with
+            | UpdatesUnsupported -> "Las actualizaciones automáticas funcionan con el instalador de GitHub Releases."
+            | UpToDate -> "Se actualiza sola en segundo plano."
+            | CheckingForUpdate -> "Buscando actualizaciones…"
+            | DownloadingUpdate (version, percent) -> $"Descargando {version} ({percent}%%)…"
+            | UpdateReady version -> $"{version} descargada; se instala al reiniciar."
+            | UpdateFailed _ -> "No se pudo buscar actualizaciones (¿sin internet?). Se reintenta más tarde."
+
+        let checkButton =
+            match state.Update with
+            | CheckingForUpdate
+            | DownloadingUpdate _
+            | UpdateReady _ -> None
+            | UpdatesUnsupported ->
+                Some (ghostButton "Ver releases" (fun _ -> openUrl (Updater.repositoryUrl + "/releases/latest")))
+            | UpToDate
+            | UpdateFailed _ ->
+                Some (ghostButton "Buscar actualizaciones" (fun _ -> dispatch (Update (CheckForUpdate true))))
+
+        sectionCard "Acerca de" (Some MaterialIconKind.InformationOutline) [
+            TextBlock.create [
+                TextBlock.text $"AuroraMic {state.AppVersion}"
+                TextBlock.fontSize Theme.fontSmall
+                TextBlock.fontWeight FontWeight.SemiBold
+                TextBlock.foreground Theme.textPrimary
+            ] :> IView
+            TextBlock.create [
+                TextBlock.text status
+                TextBlock.fontSize Theme.fontTiny
+                TextBlock.foreground Theme.textMuted
+                TextBlock.textWrapping TextWrapping.Wrap
+            ] :> IView
+            match checkButton with
+            | Some button -> button
+            | None -> ()
+        ]
+
     let licenseSection (state: State) (dispatch: Msg -> unit) : IView =
         let statusText = state.License.Message
 

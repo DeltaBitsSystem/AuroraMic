@@ -22,6 +22,17 @@ type Toast =
       Message: string
       Timestamp: DateTime }
 
+/// Self-update lifecycle. Pure data: the Velopack objects live in `Updater`.
+type UpdateStatus =
+    /// Dev build or extracted zip: Velopack did not install this copy.
+    | UpdatesUnsupported
+    | UpToDate
+    | CheckingForUpdate
+    | DownloadingUpdate of version: string * percent: int
+    /// Downloaded; applied on restart or automatically on the next launch.
+    | UpdateReady of version: string
+    | UpdateFailed of message: string
+
 type State =
     { Status: ServerStatus
       Port: int
@@ -47,5 +58,8 @@ type State =
 
       LocalIps: string list
       AvailableOutputs: string list
+
+      AppVersion: string
+      Update: UpdateStatus
 
       Toasts: Toast list }

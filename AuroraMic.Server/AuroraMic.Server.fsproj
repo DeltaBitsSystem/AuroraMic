@@ -16,6 +16,7 @@
     <Compile Include="NetworkServer.fs" />
     <Compile Include="Discovery.fs" />
     <Compile Include="SystemTray.fs" />
+    <Compile Include="Updater.fs" />
     <Compile Include="Types.fs" />
     <Compile Include="Msg.fs" />
     <Compile Include="AppState.fs" />
@@ -44,5 +45,6 @@
     <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageReference Include="SoundFlow" Version="1.4.2" />
     <PackageReference Update="FSharp.Core" Version="10.1.301" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 </Project>

@@ -69,6 +69,52 @@ module ForegroundServiceHelper =
         )
         serviceIntent <- None
 
+#if AURORAMIC_SELF_UPDATE
+// Declared here instead of AndroidManifest.xml so a store build
+// (-p:AuroraMicSelfUpdate=false) does not request it: Google Play rejects
+// apps that use it to update themselves.
+[<assembly: UsesPermission("android.permission.REQUEST_INSTALL_PACKAGES")>]
+do ()
+
+/// Installs an APK downloaded from GitHub Releases through the system
+/// package installer. Android itself refuses the update unless it is signed
+/// with the same key as the installed app, so a tampered download cannot
+/// replace AuroraMic.
+module ApkInstaller =
+
+    let private authority = "com.auroramic.app.fileprovider"
+    let private apkMime = "application/vnd.android.package-archive"
+
+    let private openUnknownSourcesSettings (context: Context) =
+        let intent =
+            new Intent(
+                Android.Provider.Settings.ActionManageUnknownAppSources,
+                Android.Net.Uri.Parse("package:" + context.PackageName))
+        intent.AddFlags(ActivityFlags.NewTask) |> ignore
+        context.StartActivity intent
+
+    let install (context: Context) : AppUpdate.Installer =
+        fun url onProgress ->
+            async {
+                // Ask before downloading 50 MB the user may not be able to install.
+                if not (context.PackageManager.CanRequestPackageInstalls()) then
+                    openUnknownSourcesSettings context
+                    failwith "Permití \"Instalar apps desconocidas\" para AuroraMic y tocá Actualizar de nuevo."
+
+                let directory = IO.Path.Combine(context.CacheDir.AbsolutePath, "updates")
+                IO.Directory.CreateDirectory directory |> ignore
+                let apk = IO.Path.Combine(directory, "AuroraMic-update.apk")
+
+                do! AppUpdate.download url apk onProgress
+
+                let uri = AndroidX.Core.Content.FileProvider.GetUriForFile(context, authority, new Java.IO.File(apk))
+                let intent = new Intent(Intent.ActionView)
+                intent.SetDataAndType(uri, apkMime) |> ignore
+                intent.AddFlags(ActivityFlags.GrantReadUriPermission ||| ActivityFlags.NewTask) |> ignore
+                context.StartActivity intent
+            }
+#endif
+
 [<Application>]
 type AndroidApp(javaReference, handleOwnership) =
     inherit AvaloniaAndroidApplication<App>(javaReference, handleOwnership)
@@ -101,3 +147,7 @@ type MainActivity() =
         AndroidMic.setCallbacks
             (fun () -> ForegroundServiceHelper.startService this)
             (fun () -> ForegroundServiceHelper.stopService this)
+
+#if AURORAMIC_SELF_UPDATE
+        AppUpdate.setInstaller (ApkInstaller.install this.ApplicationContext)
+#endif
