@@ -81,8 +81,8 @@ Get the latest release from
 | Android | `AuroraMic-android.apk` |
 
 `SHA256SUMS` contains the checksum of each file. The `.nupkg`,
-`releases.*.json`, and `assets.*.json` files are updater files. You do not need
-to download these files manually.
+`releases.*.json`, `assets.*.json`, and `RELEASES-*` files are updater files.
+You do not need to download these files manually.
 
 **Install AuroraMic one time. AuroraMic then updates itself.** The desktop
 application gets the release list from GitHub at start and every 6 hours. It
