@@ -64,7 +64,7 @@ checks this function. If you change the formula, change the workflow too.
 | macOS arm64 | `AuroraMic-osx-arm64-Setup.pkg`, `AuroraMic-osx-arm64-Portable.zip` | Velopack, channel `osx-arm64` |
 | macOS x64 | `AuroraMic-osx-x64-Setup.pkg`, `AuroraMic-osx-x64-Portable.zip` | Velopack, channel `osx-x64` |
 | Android | `AuroraMic-android.apk` | In-application update (`AppUpdate` and `ApkInstaller`) |
-| Updater data | `releases.<channel>.json`, `assets.<channel>.json`, `*-full.nupkg`, `*-delta.nupkg` | Velopack |
+| Updater data | `releases.<channel>.json`, `assets.<channel>.json`, `RELEASES-<channel>`, `*-full.nupkg`, `*-delta.nupkg` | Velopack |
 | Checksums | `SHA256SUMS` | Manual check |
 
 The "Assemble assets" step in the publish job shows the exact file names.
