@@ -88,7 +88,7 @@ let ``enableWith_createsModulesAndReturnsPreviousSource`` () =
             Assert.True status.Enabled
             Assert.Equal(Some "alsa_input.default", previous)
             Assert.Contains(calls, fun call -> call.Contains "module-null-sink")
-            Assert.Equal(Some sourceName, status.SourceName)
+            Assert.Equal(Some sourceDescription, status.SourceName)
         | Error message -> Assert.Fail(message)
 
 [<Fact>]
@@ -122,5 +122,5 @@ let ``virtualInputName_mapsBlackHole`` () =
     Assert.Equal("BlackHole 2ch", virtualInputName "BlackHole 2ch")
 
 [<Fact>]
-let ``virtualInputName_keepsAuroraSource`` () =
-    Assert.Equal(sourceName, virtualInputName "AuroraMic Virtual Microphone")
+let ``virtualInputName_usesFriendlyAuroraSource`` () =
+    Assert.Equal(sourceDescription, virtualInputName "AuroraMic Virtual Microphone")

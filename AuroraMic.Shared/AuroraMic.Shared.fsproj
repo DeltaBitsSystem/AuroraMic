@@ -6,7 +6,6 @@
   <ItemGroup>
     <Compile Include="JsonUtil.fs" />
     <Compile Include="Protocol.fs" />
-    <Compile Include="Licensing.fs" />
     <Compile Include="ReleaseFeed.fs" />
   </ItemGroup>
   <ItemGroup>

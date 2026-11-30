@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="${1:-3.0.0}"
+VERSION="${1:-1.0.0}"
 RID="${2:-osx-arm64}"
 SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 PUBLISH_DIR="$SCRIPT_DIR/publish/macos-$RID"

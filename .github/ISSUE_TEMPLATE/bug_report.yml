@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a problem with AuroraMic.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Do not include secrets, recordings, or
+        personal data.
+  - type: input
+    id: version
+    attributes:
+      label: AuroraMic version
+      description: Find the version in About or on the release page.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Android
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give one step on each line.
+      placeholder: |
+        1. Start the server.
+        2. Connect the phone.
+        3. Select Stop server.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove secrets, recordings, and personal data before you attach a file.
+    validations:
+      required: false

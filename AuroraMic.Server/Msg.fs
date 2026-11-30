@@ -25,13 +25,6 @@ type RecordingMsg =
     | SetAutoRecord of bool
     | ToggleAutoRecord
 
-type LicenseMsg =
-    | SetInput of key: string
-    | Activate of key: string
-    | ActivateCurrent
-    | Deactivate
-    | Refresh
-
 type UpdateMsg =
     /// `manual` = the user pressed the button, so report "up to date" and
     /// errors as toasts. Background checks stay silent when offline.
@@ -46,7 +39,6 @@ type UpdateMsg =
 type Msg =
     | Server of ServerMsg
     | Recording of RecordingMsg
-    | License of LicenseMsg
     | Update of UpdateMsg
     | ShowToast of ToastKind * string
     | DismissToast of DateTime

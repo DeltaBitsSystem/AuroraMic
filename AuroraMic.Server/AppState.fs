@@ -2,7 +2,6 @@ namespace AuroraMic.Server
 
 open System
 open Elmish
-open AuroraMic.Shared
 
 module AppState =
 
@@ -37,7 +36,6 @@ module AppState =
         let settings = Config.load ()
         let outputs = AudioOutputs.list () |> Array.toList
         let ips = NetworkInfo.localIPv4 () |> Array.toList
-        let license = Licensing.evaluate ()
         let virtualMic = VirtualMic.detect ()
 
         let initialUpdate =
@@ -71,8 +69,6 @@ module AppState =
               VirtualMic = virtualMic
               VirtualMicEnabled = settings.VirtualMicEnabled
               PreviousDefaultSource = settings.PreviousDefaultSource
-              License = license
-              LicenseKeyInput = ""
               LocalIps = ips
               AvailableOutputs = outputs
               AppVersion = Updater.currentVersion ()
@@ -95,26 +91,20 @@ module AppState =
         Cmd.batch [ (if autoStart then Cmd.ofMsg (Server Start) else Cmd.none); updateCheck ]
 
     let private handleStartRecording (state: State) : State * Cmd<Msg> =
-        // Re-evaluate so an expired trial is caught even if the app stayed open.
-        let state = { state with License = Licensing.evaluate () }
-        if not (Licensing.isPro state.License) then
-            let next = { state with ErrorMsg = "La grabación es una función Pro. Activa la prueba o una licencia." }
-            next, Cmd.ofMsg (ShowToast (ToastWarning, next.ErrorMsg))
-        else
-            try
-                let directory = Config.resolveRecordingsPath state.RecordingsPath
-                IO.Directory.CreateDirectory(directory) |> ignore
-                let filePath = AudioRecorder.startRecording directory 48000 1
-                let next =
-                    { state with
-                        RecordingStatus = RecordingStatus.Recording DateTime.Now
-                        RecordingFileSize = 0L
-                        RecordingsPath = directory
-                        ErrorMsg = "" }
-                next, Cmd.ofMsg (ShowToast (ToastSuccess, "Grabando: " + IO.Path.GetFileName filePath))
-            with ex ->
-                let next = { state with ErrorMsg = $"No se pudo iniciar la grabación: {ex.Message}" }
-                next, Cmd.ofMsg (ShowToast (ToastError, next.ErrorMsg))
+        try
+            let directory = Config.resolveRecordingsPath state.RecordingsPath
+            IO.Directory.CreateDirectory(directory) |> ignore
+            let filePath = AudioRecorder.startRecording directory 48000 1
+            let next =
+                { state with
+                    RecordingStatus = RecordingStatus.Recording DateTime.Now
+                    RecordingFileSize = 0L
+                    RecordingsPath = directory
+                    ErrorMsg = "" }
+            next, Cmd.ofMsg (ShowToast (ToastSuccess, "Grabando: " + IO.Path.GetFileName filePath))
+        with ex ->
+            let next = { state with ErrorMsg = $"No se pudo iniciar la grabación: {ex.Message}" }
+            next, Cmd.ofMsg (ShowToast (ToastError, next.ErrorMsg))
 
     let private handleStopRecording (state: State) : State * Cmd<Msg> =
         match AudioRecorder.stopRecording () with
@@ -266,55 +256,40 @@ module AppState =
                 persist next
                 next, Cmd.ofMsg (ShowToast (ToastSuccess, "Micrófono virtual activo"))
 
-    let private handleActivateLicense (state: State) : State * Cmd<Msg> =
-        match Licensing.activate state.LicenseKeyInput with
-        | Ok status ->
-            { state with License = status; LicenseKeyInput = ""; ErrorMsg = "" },
-            Cmd.ofMsg (ShowToast (ToastSuccess, status.Message))
-        | Error message ->
-            let next = { state with ErrorMsg = message }
-            next, Cmd.ofMsg (ShowToast (ToastError, message))
-
     let private handleExportDiagnostics (state: State) : State * Cmd<Msg> =
-        let state = { state with License = Licensing.evaluate () }
-        if not (Licensing.isPro state.License) then
-            let next = { state with ErrorMsg = "Exportar diagnóstico es una función Pro." }
-            next, Cmd.ofMsg (ShowToast (ToastWarning, next.ErrorMsg))
-        else
-            try
-                let directory = Config.configDirectory ()
-                IO.Directory.CreateDirectory(directory) |> ignore
-                let timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss")
-                let path = IO.Path.Combine(directory, $"diagnostics-{timestamp}.txt")
-                let stats = state.Network
-                let outputDevices = AudioOutputs.list () |> String.concat ", "
-                let nowText = DateTime.Now.ToString("O")
-                let clientText = stats.ClientIp |> Option.defaultValue "none"
+        try
+            let directory = Config.configDirectory ()
+            IO.Directory.CreateDirectory(directory) |> ignore
+            let timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss")
+            let path = IO.Path.Combine(directory, $"diagnostics-{timestamp}.txt")
+            let stats = state.Network
+            let outputDevices = AudioOutputs.list () |> String.concat ", "
+            let nowText = DateTime.Now.ToString("O")
+            let clientText = stats.ClientIp |> Option.defaultValue "none"
 
-                let content =
-                    String.concat
-                        "\n"
-                        [ $"AuroraMic diagnostics — {nowText}"
-                          $"OS: {Environment.OSVersion} / {Runtime.InteropServices.RuntimeInformation.OSDescription}"
-                          $"Runtime: {Runtime.InteropServices.RuntimeInformation.FrameworkDescription}"
-                          $"Server: {state.Status}"
-                          $"Client: {clientText}"
-                          $"Port: {state.Port}"
-                          $"Volume: {state.Volume}"
-                          $"Output: {state.SelectedOutput}"
-                          $"Devices: {outputDevices}"
-                          $"Packets: received={stats.PacketsReceived} lost={stats.PacketsLost} late={stats.PacketsLate} duplicate={stats.PacketsDuplicate} rejected={stats.RejectedPackets}"
-                          $"LastPacketAgeMs: {stats.LastPacketAgeMs}"
-                          $"VirtualMic: enabled={state.VirtualMic.Enabled} supported={state.VirtualMic.Supported} message={state.VirtualMic.Message}"
-                          $"License: tier={state.License.Tier} trial={state.License.IsTrial} message={state.License.Message}"
-                          $"Recording: {state.RecordingStatus} path={state.RecordingsPath}" ]
+            let content =
+                String.concat
+                    "\n"
+                    [ $"AuroraMic diagnostics — {nowText}"
+                      $"OS: {Environment.OSVersion} / {Runtime.InteropServices.RuntimeInformation.OSDescription}"
+                      $"Runtime: {Runtime.InteropServices.RuntimeInformation.FrameworkDescription}"
+                      $"Server: {state.Status}"
+                      $"Client: {clientText}"
+                      $"Port: {state.Port}"
+                      $"Volume: {state.Volume}"
+                      $"Output: {state.SelectedOutput}"
+                      $"Devices: {outputDevices}"
+                      $"Packets: received={stats.PacketsReceived} lost={stats.PacketsLost} late={stats.PacketsLate} duplicate={stats.PacketsDuplicate} rejected={stats.RejectedPackets}"
+                      $"LastPacketAgeMs: {stats.LastPacketAgeMs}"
+                      $"VirtualMic: enabled={state.VirtualMic.Enabled} supported={state.VirtualMic.Supported} message={state.VirtualMic.Message}"
+                      $"Recording: {state.RecordingStatus} path={state.RecordingsPath}" ]
 
-                IO.File.WriteAllText(path, content)
-                let next = { state with ErrorMsg = "" }
-                next, Cmd.ofMsg (ShowToast (ToastSuccess, "Diagnóstico guardado: " + path))
-            with ex ->
-                let next = { state with ErrorMsg = $"No se pudo exportar el diagnóstico: {ex.Message}" }
-                next, Cmd.ofMsg (ShowToast (ToastError, next.ErrorMsg))
+            IO.File.WriteAllText(path, content)
+            let next = { state with ErrorMsg = "" }
+            next, Cmd.ofMsg (ShowToast (ToastSuccess, "Diagnóstico guardado: " + path))
+        with ex ->
+            let next = { state with ErrorMsg = $"No se pudo exportar el diagnóstico: {ex.Message}" }
+            next, Cmd.ofMsg (ShowToast (ToastError, next.ErrorMsg))
 
     let private handleDisableVirtualMic (state: State) : State * Cmd<Msg> =
         match VirtualMic.disable state.PreviousDefaultSource with
@@ -517,23 +492,6 @@ module AppState =
                 let next = { state with AutoRecord = not state.AutoRecord }
                 persist next
                 next, Cmd.none
-        | License licenseMsg ->
-            match licenseMsg with
-            | SetInput key -> { state with LicenseKeyInput = key }, Cmd.none
-            | ActivateCurrent -> handleActivateLicense state
-            | Activate key ->
-                match Licensing.activate key with
-                | Ok status ->
-                    { state with License = status; LicenseKeyInput = ""; ErrorMsg = "" },
-                    Cmd.ofMsg (ShowToast (ToastSuccess, status.Message))
-                | Error message ->
-                    let next = { state with ErrorMsg = message }
-                    next, Cmd.ofMsg (ShowToast (ToastError, message))
-            | Deactivate ->
-                let status = Licensing.deactivate ()
-                { state with License = status }, Cmd.ofMsg (ShowToast (ToastInfo, status.Message))
-            | Refresh ->
-                { state with License = Licensing.evaluate () }, Cmd.none
         | ShowToast (kind, message) ->
             let toast = { Kind = kind; Message = message; Timestamp = DateTime.Now }
             let toasts = toast :: state.Toasts |> List.truncate 5

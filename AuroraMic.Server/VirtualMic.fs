@@ -142,7 +142,7 @@ module VirtualMic =
               DriverAvailable = true
               Enabled = enabled
               RoutingDevice = Some sinkDescription
-              SourceName = Some sourceName
+              SourceName = Some sourceDescription
               Message =
                 if enabled then "Micrófono virtual activo: las apps pueden usar \"AuroraMic Microphone\"."
                 else "Activa el micrófono virtual para que Discord/OBS/DAW reciban el audio del teléfono." }
@@ -152,7 +152,7 @@ module VirtualMic =
         let lower = routingDevice.ToLowerInvariant()
         if lower.Contains "blackhole" then "BlackHole 2ch"
         elif lower.Contains "cable" then "CABLE Output"
-        else sourceName
+        else sourceDescription
 
     let private driverStatus (outputs: string list) : Status =
         let routing = findPlaybackDevice outputs
@@ -276,7 +276,7 @@ module VirtualMic =
                                   DriverAvailable = true
                                   Enabled = true
                                   RoutingDevice = Some sinkDescription
-                                  SourceName = Some sourceName
+                                  SourceName = Some sourceDescription
                                   Message = "Micrófono virtual activo. Selecciona \"AuroraMic Microphone\" en la app de destino." }
                             Ok(status, previous)
                 | Error message, _ -> fail message

@@ -303,18 +303,24 @@ jobs:
         prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
         name: AuroraMic ${{ needs.version.outputs.version }}
         body: |
-          ## Instalar
+          AuroraMic is free and open source. It has no account, no subscription,
+          and no telemetry. All functions are available to all users.
 
-          | Sistema | Archivo |
+          ## Install
+
+          | Platform | File |
           |---|---|
-          | Windows | `AuroraMic-win-x64-Setup.exe` (o `-Portable.zip`) |
-          | Linux | el `.AppImage` de `linux-x64` |
-          | macOS | el `.pkg` de `osx-arm64` (Apple Silicon) u `osx-x64` (Intel) |
+          | Windows x64 | `AuroraMic-win-x64-Setup.exe` or `AuroraMic-win-x64-Portable.zip` |
+          | Linux x64 | `AuroraMic-linux-x64.AppImage` |
+          | macOS Apple Silicon | `AuroraMic-osx-arm64-Setup.pkg` |
+          | macOS Intel | `AuroraMic-osx-x64-Setup.pkg` |
           | Android | `AuroraMic-android.apk` |
 
-          Instalado una vez, AuroraMic se actualiza solo. Los archivos `.nupkg` y `releases.*.json` son para el actualizador; no hace falta descargarlos.
+          Install AuroraMic one time. AuroraMic then updates itself. The `.nupkg`
+          and `releases.*.json` files are updater files. You do not need to
+          download these files manually.
 
-          Checksums SHA-256 en `SHA256SUMS`.
+          `SHA256SUMS` contains the SHA-256 checksum of each file.
         files: dist/*
         generate_release_notes: true
     - name: Publish release

@@ -14,7 +14,6 @@ open Material.Icons
 open AuroraMic.Server.Views
 open AuroraMic.Design
 open AuroraMic.Server
-open AuroraMic.Shared
 
 /// Building blocks and screens. Layout and tokens: docs/UI_DESIGN.md.
 module UI =
@@ -256,24 +255,6 @@ module UI =
                 ])
         ]
 
-    let private planChip (state: State) (dispatch: Msg -> unit) : IView =
-        let label, fg, bg =
-            if Licensing.isPro state.License then
-                if state.License.IsTrial then
-                    let days = state.License.DaysRemaining |> Option.map (fun d -> $" · {d} DÍAS") |> Option.defaultValue ""
-                    "PRUEBA" + days, Theme.warning, Theme.warningSoft
-                else "PRO", Theme.accentText, Theme.accentSoft
-            else "FREE", Theme.textSecondary, Theme.bgElevated
-
-        Button.create [
-            Button.classes [ "ghost" ]
-            Button.padding 0.0
-            Button.verticalAlignment VerticalAlignment.Center
-            ToolTip.tip "Licencia y AuroraMic Pro"
-            Button.onClick (fun _ -> dispatch (Navigate SettingsPage))
-            Button.content (pill fg bg label)
-        ]
-
     let private navTabs (state: State) (dispatch: Msg -> unit) : IView =
         let tab page (label: string) icon =
             Button.create [
@@ -302,7 +283,7 @@ module UI =
             Border.borderThickness (0.0, 0.0, 0.0, 1.0)
             Border.child (
                 Grid.create [
-                    Grid.columnDefinitions "Auto, *, Auto, Auto"
+                    Grid.columnDefinitions "Auto, *, Auto"
                     Grid.children [
                         StackPanel.create [
                             Grid.column 0
@@ -320,7 +301,6 @@ module UI =
                             ]
                         ]
                         Border.create [ Grid.column 2; Border.margin (12.0, 0.0); Border.child (navTabs state dispatch) ]
-                        Border.create [ Grid.column 3; Border.child (planChip state dispatch) ]
                     ]
                 ])
         ]
@@ -706,7 +686,6 @@ module UI =
             trailing
 
     let recordingCard (state: State) (dispatch: Msg -> unit) : IView =
-        let pro = Licensing.isPro state.License
         match state.RecordingStatus with
         | RecordingStatus.Recording startedAt ->
             let elapsed = (DateTime.Now - startedAt).ToString(@"hh\:mm\:ss")
@@ -716,7 +695,7 @@ module UI =
                 "Grabando"
                 (mono Theme.fontCaption Theme.danger $"{elapsed} · {sizeMb:F1} MB")
                 [ button [ "soft-danger"; "compact" ] (Some MaterialIconKind.Stop) "Detener" (fun () -> dispatch (Recording StopRecording)) [] ]
-        | NotRecording when pro ->
+        | NotRecording ->
             let running = state.Status <> Stopped
             rowCard
                 (iconTile MaterialIconKind.RecordCircleOutline Theme.danger Theme.dangerSoft)
@@ -724,12 +703,6 @@ module UI =
                 (caption (if running then "Guarda en WAV todo lo que llega del teléfono." else "Disponible con el servidor iniciado."))
                 [ button [ "secondary"; "compact" ] (Some MaterialIconKind.Record) "Grabar" (fun () -> dispatch (Recording StartRecording))
                     [ Button.isEnabled running ] ]
-        | NotRecording ->
-            rowCard
-                (iconTile MaterialIconKind.RecordCircleOutline Theme.textMuted Theme.bgElevated)
-                "Grabación"
-                (caption "Disponible en AuroraMic Pro.")
-                [ button [ "ghost"; "compact" ] (Some MaterialIconKind.CrownOutline) "Ver Pro" (fun () -> dispatch (Navigate SettingsPage)) [] ]
 
     let private statTile (label: string) (value: string) : IView =
         Border.create [
@@ -944,41 +917,8 @@ module UI =
                             openUrl state.RecordingsPath) []) ]
                     ]
                 ])
-            settingRow "Grabar al iniciar el servidor" (if Licensing.isPro state.License then "" else "Función Pro.")
-                (toggle state.AutoRecord (fun () -> dispatch (Recording ToggleAutoRecord)) (Licensing.isPro state.License))
-        ]
-
-    let private licenseSection (state: State) (dispatch: Msg -> unit) =
-        let pro = Licensing.isPro state.License
-        let status =
-            if state.License.IsTrial then
-                pill Theme.warning Theme.warningSoft
-                    (state.License.DaysRemaining |> Option.map (fun d -> $"PRUEBA · {d} DÍAS") |> Option.defaultValue "PRUEBA")
-            elif pro then pill Theme.accentText Theme.accentSoft "PRO ACTIVO"
-            else pill Theme.textSecondary Theme.bgElevated "FREE"
-
-        section MaterialIconKind.CrownOutline "AuroraMic Pro" [
-            settingRow state.License.Message "Grabación WAV y exportar diagnóstico. La licencia se verifica en tu PC, sin cuenta." status
-            if not pro || state.License.IsTrial then
-                vstack 10.0 [
-                    TextBox.create [
-                        TextBox.placeHolderText "Pegá tu clave AURORAMIC1…"
-                        TextBox.text state.LicenseKeyInput
-                        TextBox.fontFamily Theme.mono
-                        TextBox.fontSize Theme.fontCaption
-                        TextBox.cornerRadius Theme.radiusInput
-                        TextBox.padding (12.0, 9.0)
-                        TextBox.onTextChanged (fun value -> if value <> state.LicenseKeyInput then dispatch (License (SetInput value)))
-                    ]
-                    hstack 8.0 [
-                        button [ "primary"; "compact" ] (Some MaterialIconKind.KeyOutline) "Activar" (fun () -> dispatch (License ActivateCurrent))
-                            [ Button.isEnabled (not (String.IsNullOrWhiteSpace state.LicenseKeyInput)) ]
-                        button [ "ghost"; "compact" ] (Some MaterialIconKind.OpenInNew) "Comprar Pro" (fun () ->
-                            openUrl (Updater.repositoryUrl + "/blob/master/PRICING.md")) []
-                    ]
-                ]
-            else
-                button [ "ghost"; "compact" ] None "Quitar licencia de esta PC" (fun () -> dispatch (License Deactivate)) [ Button.horizontalAlignment HorizontalAlignment.Left ]
+            settingRow "Grabar al iniciar el servidor" "Inicia una grabación cuando arranca el servidor."
+                (toggle state.AutoRecord (fun () -> dispatch (Recording ToggleAutoRecord)) true)
         ]
 
     let private updatesSection (state: State) (dispatch: Msg -> unit) =
@@ -1031,8 +971,7 @@ module UI =
             [ audioSection state dispatch
               networkSection state dispatch
               recordingSection state dispatch ]
-            [ licenseSection state dispatch
-              updatesSection state dispatch
+            [ updatesSection state dispatch
               diagnosticsSection state dispatch ] ]
 
     // ── Toasts (floating) ────────────────────────────────────────

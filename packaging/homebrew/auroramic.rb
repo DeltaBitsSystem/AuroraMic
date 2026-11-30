@@ -1,8 +1,8 @@
 cask "auroramic" do
-  version "3.0.0"
-  sha256 "REPLACE_WITH_SHA256_OF_OSX_ARM64_DMG"
+  version "1.0.0"
+  sha256 "REPLACE_WITH_SHA256_OF_OSX_ARM64_PORTABLE_ZIP"
 
-  url "https://github.com/DeltaBitsSystem/AuroraMic/releases/download/v#{version}/AuroraMic-#{version}-osx-arm64.dmg",
+  url "https://github.com/DeltaBitsSystem/AuroraMic/releases/download/v#{version}/AuroraMic-osx-arm64-Portable.zip",
       verified: "github.com/DeltaBitsSystem/AuroraMic/"
   name "AuroraMic"
   desc "Wireless microphone server for your phone"
