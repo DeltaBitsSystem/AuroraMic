@@ -57,9 +57,6 @@ type State =
       VirtualMicEnabled: bool
       PreviousDefaultSource: string
 
-      License: Licensing.Status
-      LicenseKeyInput: string
-
       LocalIps: string list
       AvailableOutputs: string list
 

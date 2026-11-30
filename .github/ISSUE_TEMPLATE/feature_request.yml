@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest a function for AuroraMic.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution. A clear problem helps the
+        maintainer select a good solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What task is difficult or not possible at this time?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the function that you want.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Describe other solutions or workarounds.
+    validations:
+      required: false
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - All platforms
+        - Windows
+        - Linux
+        - macOS
+        - Android
+    validations:
+      required: true

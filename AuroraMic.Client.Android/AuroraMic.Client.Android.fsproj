@@ -6,7 +6,7 @@
     <ApplicationId>com.auroramic.app</ApplicationId>
     <!-- Local builds use these; the release workflow derives both from the
          git tag (see ReleaseFeed.androidVersionCode for the scheme). -->
-    <ApplicationVersion>3000099</ApplicationVersion>
+    <ApplicationVersion>1000099</ApplicationVersion>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
 
     <!-- GitHub builds update themselves from Releases. Store builds must

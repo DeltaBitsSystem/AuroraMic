@@ -5,7 +5,7 @@ open System.Text.Json
 /// Minimal, NativeAOT-safe JSON helpers.
 ///
 /// NativeAOT disables reflection-based System.Text.Json serialization. The
-/// settings/licensing payloads are small and fixed, so writing and reading
+/// settings payloads are small and fixed, so writing and reading
 /// them explicitly keeps Release/AOT builds working without source generators
 /// (which the F# compiler does not run).
 module JsonUtil =

@@ -1,66 +1,70 @@
-# AuroraMic UI design (v3.1)
+# AuroraMic interface design (v1.0)
 
 ## Principles
 
-1. **One thing to look at.** Each screen has a single focal element that
-   answers "is it working?" at a glance: the status hero on desktop, the mic
-   button on the phone.
-2. **One primary action per state.** The next step is always the only
-   filled, gradient button on screen. Everything else is secondary.
-3. **Progressive disclosure.** Daily use needs status, the phone address and
-   the virtual mic. Device, port, license, updates and diagnostics live on a
-   separate Settings page; packet counters only under "Diagnóstico".
-4. **Feedback is live and spatial.** Audio level is shown where the user is
-   already looking (segmented meter under the hero, halo around the phone's
-   button); toasts float over the content and expire on their own instead of
-   pushing the layout.
-5. **Nothing clips.** All text wraps; meters size to their container.
+1. **One focal point.** Each screen has one element that answers this question:
+   "Does it operate?" On the computer, this element is the status area. On the
+   phone, this element is the microphone button.
+2. **One primary action for each state.** The next step is always the only
+   button with a filled background. All other buttons are secondary.
+3. **Show only the necessary data.** Daily operation needs the status, the
+   phone address, and the virtual microphone. The device, the port, the update,
+   and the diagnostics are on the Settings page. The packet counters are only
+   in the Diagnostics section.
+4. **Give immediate and local feedback.** The audio level is near the area that
+   the user looks at. On the computer, it is a segmented meter below the status
+   area. On the phone, it is a halo around the microphone button. Messages
+   float above the content and expire automatically. They do not move the
+   layout.
+5. **No clipped content.** All text wraps. Each meter uses the width of its
+   container.
 
 ## Desktop server
 
-Desktop window (1120×760, min 900×600), so content sits in two columns
-instead of one phone-width strip.
+The desktop window is 1120 by 760 pixels. The minimum size is 900 by 600
+pixels. The content has two columns, not one narrow column.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ (●) AuroraMic                                  [Inicio|Ajustes]  PRO │
+│ (●) AuroraMic                                  [Inicio|Ajustes]      │
 ├──────────────────────────────────────────────────────────────────────┤
-│ ↻ 3.0.2 lista · Reiniciar                                            │ banners span both columns
+│ ↻ 1.0.0 ready · Restart                                             │
 │ ┌──────────────────────────────┐  ┌────────────────────────────────┐ │
-│ │            ╭───╮             │  │ PRIMEROS PASOS  1 · 2 · 3      │ │ until done
+│ │            ╭───╮             │  │ FIRST STEPS  1 · 2 · 3         │ │
 │ │            │ 🎤│  orb        │  ├────────────────────────────────┤ │
-│ │            ╰───╯             │  │ 192.168.8.74:50006    [Copiar] │ │ idle/waiting
-│ │      Recibiendo audio        │  │  — or —  SESIÓN (stat tiles)   │ │ streaming
+│ │            ╰───╯             │  │ 192.168.8.74:50006    [Copy]   │ │
+│ │      Receiving audio         │  │  — or —  SESSION (stat tiles)  │ │
 │ │  ▮▮▮▮▮▮▮▮▮▮▯▯▯▯▯▯  −10 dB    │  ├────────────────────────────────┤ │
-│ │  ● Excelente · pérdida · búfer│ │ 🎤 Micrófono virtual       [⏻] │ │
-│ │  [     Detener servidor    ] │  │ ⏺ Grabación             [Grabar]│ │
+│ │  ● Excellent · loss · buffer │  │ 🎤 Virtual microphone      [⏻] │ │
+│ │  [     Stop server          ]│  │ ⏺ Recording             [Record]│ │
 │ └──────────────────────────────┘  └────────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────┘
-                                                        ┌ toast ┐
+                                                         ┌ message ┐
 ```
 
-Tokens and styles live in `AuroraMic.Design`, shared by server and phone.
+The tokens and the styles are in `AuroraMic.Design`. The server and the phone
+use these files.
 
-Settings page, two columns: Audio, Red, Grabación on the left; AuroraMic
-Pro, Actualizaciones, Diagnóstico on the right.
+The Settings page has two columns. The left column contains Audio, Network,
+and Recording. The right column contains Updates and Diagnostics.
 
 ## Phone client
 
 ```
 ┌──────────────────────┐
-│ AuroraMic       v3.0 │
-│  Actualización 3.1 → │  (only when available)
+│ AuroraMic       v1.0 │
+│  Update 1.1 →        │  (only when an update is available)
 │                      │
 │        ╭───╮         │
-│      ╭─│ 🎤│─╮       │  big round button; halo grows with level
+│      ╭─│ 🎤│─╮       │  large round button; the halo grows with the level
 │        ╰───╯         │
-│   Enviando a Torre   │
+│   Sending to Tower   │
 │   192.168.8.74       │
 │                      │
-│ Servidores en tu red │
-│ ◉ 192.168.8.74:50006 │  tap to select
-│ ○ Conectar manual  ▾ │  IP/port expander
-│ [⏽] Reducción ruido  │
+│ Servers on your LAN  │
+│ ◉ 192.168.8.74:50006 │  select to use
+│ ○ Manual connection ▾│  IP and port fields
+│ [⏽] Noise reduction  │
 └──────────────────────┘
 ```
 
@@ -71,10 +75,10 @@ Pro, Actualizaciones, Diagnóstico on the right.
 | `bgMain` | `#0b1020` | window |
 | `bgCard` | `#141a2e` | cards |
 | `bgElevated` | `#1c2340` | inputs, chips, hover |
-| `border` | `#ffffff14` | 1 px card hairline |
-| `textPrimary` / `Secondary` / `Muted` | `#eef1fb` / `#a3abc7` / `#6b7393` | |
-| `accent` → `accent2` | `#8b5cf6` → `#6366f1` | primary gradient, focus |
+| `border` | `#ffffff14` | 1-pixel card border |
+| `textPrimary` / `Secondary` / `Muted` | `#eef1fb` / `#a3abc7` / `#6b7393` | text |
+| `accent` to `accent2` | `#8b5cf6` to `#6366f1` | primary gradient, focus |
 | `success` / `warning` / `danger` | `#22c55e` / `#f5a524` / `#f43f5e` | status |
 | radius | 8 / 12 / 18 / full | chips / inputs / cards / orbs |
-| spacing | 4 · 8 · 12 · 16 · 24 | 8-pt grid |
+| spacing | 4 · 8 · 12 · 16 · 24 | 8-point grid |
 | type | 24 bold / 15 semibold / 13 / 11 caps | headline / title / body / label |
