@@ -17,8 +17,8 @@ Do not use a public issue for a security problem.
    - The possible effect.
    - A log or a screenshot, if possible.
 
-Do not include audio recordings, personal data, license data, or secrets. The
-maintainer can thus examine the report without private data.
+Do not include audio recordings, personal data, or secrets. The maintainer can
+thus examine the report without private data.
 
 ## Response
 
