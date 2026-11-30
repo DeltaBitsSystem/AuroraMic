@@ -52,7 +52,7 @@ jobs:
       run: dotnet publish AuroraMic.Server.Desktop/AuroraMic.Server.Desktop.fsproj -c Release -r ${{ matrix.rid }} -o ./publish/server
 
     - name: Upload server artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ matrix.artifact }}
         path: ./publish/server/
@@ -76,7 +76,7 @@ jobs:
     - name: Build Android
       run: dotnet build AuroraMic.Client.Android/AuroraMic.Client.Android.fsproj -c Release --no-restore
     - name: Upload APK
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: AuroraMic-Android
         path: AuroraMic.Client.Android/bin/Release/net10.0-android/*.apk

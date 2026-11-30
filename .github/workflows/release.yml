@@ -103,7 +103,7 @@ jobs:
       run: |
         if [ -f "$RUNNER_TEMP/previous.txt" ]; then xargs rm -f < "$RUNNER_TEMP/previous.txt"; fi
         ls -la Releases
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: release-linux
         path: Releases/*
@@ -142,7 +142,7 @@ jobs:
       run: |
         if [ -f "$RUNNER_TEMP/previous.txt" ]; then xargs rm -f < "$RUNNER_TEMP/previous.txt"; fi
         ls -la Releases
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: release-windows
         path: Releases/*
@@ -190,7 +190,7 @@ jobs:
       run: |
         if [ -f "$RUNNER_TEMP/previous.txt" ]; then xargs rm -f < "$RUNNER_TEMP/previous.txt"; fi
         ls -la Releases
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: release-${{ matrix.rid }}
         path: Releases/*
@@ -251,7 +251,7 @@ jobs:
           echo "::error::APK is signed with the debug key"
           exit 1
         fi
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: release-android
         path: dist/*
