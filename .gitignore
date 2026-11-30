@@ -453,8 +453,5 @@ $RECYCLE.BIN/
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# Licensing private keys must never be committed
-licensing/keys/*-private.pem
-
 # Built packages
 packaging/*.AppImage
