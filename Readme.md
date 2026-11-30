@@ -47,6 +47,8 @@ AuroraMic 1.0.0 includes these functions:
 - **All functions are free:** WAV recording, diagnostics, and all other
   functions have no trial, no license key, and no paywall.
 
+See [CHANGELOG.md](CHANGELOG.md) for the complete list of changes.
+
 ## Features
 
 AuroraMic has these features:
