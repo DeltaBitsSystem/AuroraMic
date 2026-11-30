@@ -63,8 +63,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-dotnet@v5
+    - uses: actions/checkout@v7
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - name: Run tests
@@ -79,8 +79,8 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       CHANNEL: linux-x64
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-dotnet@v5
+    - uses: actions/checkout@v7
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - name: Install packaging tools
@@ -103,7 +103,7 @@ jobs:
       run: |
         if [ -f "$RUNNER_TEMP/previous.txt" ]; then xargs rm -f < "$RUNNER_TEMP/previous.txt"; fi
         ls -la Releases
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: release-linux
         path: Releases/*
@@ -118,8 +118,8 @@ jobs:
       run:
         shell: bash
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-dotnet@v5
+    - uses: actions/checkout@v7
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - name: Install vpk
@@ -142,14 +142,14 @@ jobs:
       run: |
         if [ -f "$RUNNER_TEMP/previous.txt" ]; then xargs rm -f < "$RUNNER_TEMP/previous.txt"; fi
         ls -la Releases
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: release-windows
         path: Releases/*
 
   build-macos:
     needs: [version, test]
-    runs-on: macos-14
+    runs-on: macos-latest
     strategy:
       matrix:
         rid: [osx-arm64, osx-x64]
@@ -157,8 +157,8 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       CHANNEL: ${{ matrix.rid }}
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-dotnet@v5
+    - uses: actions/checkout@v7
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - name: Install vpk
@@ -190,7 +190,7 @@ jobs:
       run: |
         if [ -f "$RUNNER_TEMP/previous.txt" ]; then xargs rm -f < "$RUNNER_TEMP/previous.txt"; fi
         ls -la Releases
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: release-${{ matrix.rid }}
         path: Releases/*
@@ -202,8 +202,8 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
       ANDROID_CODE: ${{ needs.version.outputs.android_code }}
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-dotnet@v5
+    - uses: actions/checkout@v7
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
     - uses: actions/setup-java@v4
@@ -251,7 +251,7 @@ jobs:
           echo "::error::APK is signed with the debug key"
           exit 1
         fi
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       with:
         name: release-android
         path: dist/*
@@ -262,7 +262,7 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-    - uses: actions/download-artifact@v4
+    - uses: actions/download-artifact@v8
       with:
         pattern: release-*
         path: artifacts
@@ -297,7 +297,7 @@ jobs:
         find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\0' | sort -z | xargs -0 sha256sum > SHA256SUMS
         ls -la
     - name: Create release (draft until every asset is uploaded)
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       with:
         draft: true
         prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
